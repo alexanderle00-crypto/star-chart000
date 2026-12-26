@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+  // A page animation that gets skipped (a quick second tap, say) is not an error
+  ['pageswap', 'pagereveal'].forEach(n => addEventListener(n, e => { const t = e.viewTransition; if (t) { t.ready.catch(() => {}); t.finished.catch(() => {}); } }));
+</script>
+<style>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
+<title>Ideas | Star chart</title>
+<meta name="description" content="Ready-made star charts for health, school, home, money and more. Pick one and make it yours.">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Star chart">
+<meta property="og:title" content="Ideas | Star chart"><meta property="og:description" content="Ready-made star charts for health, school, home, money and more. Pick one and make it yours.">
+<meta property="og:image" content="https://alexanderle00-crypto.github.io/star-chart000/icons/share.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b1445">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="fonts/gabarito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="site.css">
+</head>
+<body class="site" data-page="ideas">
+<div class="top">
+  <div class="scene" aria-hidden="true">
+    <canvas></canvas><div class="sun"></div>
+    <svg class="hill hill-3" viewBox="0 0 1440 260" preserveAspectRatio="none"><path d="M0 120C160 60 300 40 460 96S760 190 930 110 1250 10 1440 84V260H0Z"/></svg>
+    <svg class="hill hill-2" viewBox="0 0 1440 180" preserveAspectRatio="none"><path d="M0 60C200 130 340 140 560 84S980 10 1160 64 1360 120 1440 92V180H0Z"/></svg>
+    <svg class="hill hill-1" viewBox="0 0 1440 90" preserveAspectRatio="none"><path d="M0 52C220 4 420 8 700 40S1220 78 1440 26V90H0Z"/></svg>
+  </div>
+  <header class="bar">
+    <a class="brand" href="index.html" aria-label="Star chart home"><svg viewBox="-12 -12 24 24" aria-hidden="true"><use href="#foil"/></svg>Star chart</a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="chart.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.7 6.1.8-4.5 4.3 1.1 6.2L12 17l-5.4 3 1.1-6.2L3.2 9.500l6.1-.8z"/></svg>My charts</a>
+      <a href="ideas.html" aria-current=page><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.900c.7.6 1 1.3 1 2.100h5c0-.8.3-1.5 1-2.100A6 6 0 0 0 12 3z"/></svg>Ideas</a>
+      <a href="progress.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.500A1.5 1.5 0 0 1 5.5 5h13A1.5 1.5 0 0 1 20 6.500v12a1.5 1.5 0 0 1-1.5 1.500h-13A1.5 1.5 0 0 1 4 18.500zM4 10h16M8 3v4M16 3v4M8 14h3M14 14h2"/></svg>Progress</a>
+      <a href="help.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.500a2.5 2.5 0 1 1 3.6 2.200c-.8.4-1.1.9-1.1 1.800M12 16.700v.1"/></svg>Help</a>
+    </nav>
+  </header>
+  <div class="wrap top-text"><h1>Ideas to start from</h1><p>Pick one and change anything you like before you start.</p></div>
+</div>
+<main class="wrap">
+  <div class="filters" id="filters" role="group" aria-label="Filter ideas"></div>
+  <div class="idea-grid" id="ideas"></div>
+  <p class="own">Have something else in mind? <a href="chart.html#new=1">Start from a blank chart</a></p>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <div><a class="brand" href="index.html"><svg viewBox="-12 -12 24 24" aria-hidden="true"><use href="#foil"/></svg>Star chart</a><p>Free to use. Your charts stay on your device.</p></div>
+    <nav aria-label="Footer"><a href="chart.html">My charts</a><a href="ideas.html">Ideas</a><a href="progress.html">Progress</a><a href="help.html">Help</a><a href="privacy.html">Privacy</a></nav>
+  </div>
+</footer>
+<script src="logic.js"></script>
+<script src="sky.js"></script>
+<script src="site.js"></script>
+</body>
+</html>

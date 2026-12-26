@@ -4,4 +4,7 @@ Pick something you want to do and a reward for doing it. Every time you do it, y
 
 Plain HTML, CSS and JavaScript: no build step, no accounts. Charts are saved in the browser you use.
 
+- `index.html` is the homepage, `chart.html` is the app, and the other pages are ideas, progress, help and privacy.
+- `logic.js` holds the rules (streaks, pace, saving), `sky.js` draws the stars and sky, `app.js` runs the app, and `site.js` runs the other pages.
+
 Run the logic tests with `node --test`.

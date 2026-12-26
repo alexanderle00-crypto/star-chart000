@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+  // A page animation that gets skipped (a quick second tap, say) is not an error
+  ['pageswap', 'pagereveal'].forEach(n => addEventListener(n, e => { const t = e.viewTransition; if (t) { t.ready.catch(() => {}); t.finished.catch(() => {}); } }));
+</script>
+<style>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
+<title>Help | Star chart</title>
+<meta name="description" content="How to use Star chart, put it on your phone, and keep your charts safe.">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Star chart">
+<meta property="og:title" content="Help | Star chart"><meta property="og:description" content="How to use Star chart, put it on your phone, and keep your charts safe.">
+<meta property="og:image" content="https://alexanderle00-crypto.github.io/star-chart000/icons/share.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b1445">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="fonts/gabarito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="site.css">
+</head>
+<body class="site" data-page="help">
+<div class="top">
+  <div class="scene" aria-hidden="true">
+    <canvas></canvas><div class="sun"></div>
+    <svg class="hill hill-3" viewBox="0 0 1440 260" preserveAspectRatio="none"><path d="M0 120C160 60 300 40 460 96S760 190 930 110 1250 10 1440 84V260H0Z"/></svg>
+    <svg class="hill hill-2" viewBox="0 0 1440 180" preserveAspectRatio="none"><path d="M0 60C200 130 340 140 560 84S980 10 1160 64 1360 120 1440 92V180H0Z"/></svg>
+    <svg class="hill hill-1" viewBox="0 0 1440 90" preserveAspectRatio="none"><path d="M0 52C220 4 420 8 700 40S1220 78 1440 26V90H0Z"/></svg>
+  </div>
+  <header class="bar">
+    <a class="brand" href="index.html" aria-label="Star chart home"><svg viewBox="-12 -12 24 24" aria-hidden="true"><use href="#foil"/></svg>Star chart</a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="chart.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.7 6.1.8-4.5 4.3 1.1 6.2L12 17l-5.4 3 1.1-6.2L3.2 9.500l6.1-.8z"/></svg>My charts</a>
+      <a href="ideas.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.900c.7.6 1 1.3 1 2.100h5c0-.8.3-1.5 1-2.100A6 6 0 0 0 12 3z"/></svg>Ideas</a>
+      <a href="progress.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.500A1.5 1.5 0 0 1 5.5 5h13A1.5 1.5 0 0 1 20 6.500v12a1.5 1.5 0 0 1-1.5 1.500h-13A1.5 1.5 0 0 1 4 18.500zM4 10h16M8 3v4M16 3v4M8 14h3M14 14h2"/></svg>Progress</a>
+      <a href="help.html" aria-current=page><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.500a2.5 2.5 0 1 1 3.6 2.200c-.8.4-1.1.9-1.1 1.800M12 16.700v.1"/></svg>Help</a>
+    </nav>
+  </header>
+  <div class="wrap top-text"><h1>Help</h1><p>Answers to the things people run into.</p></div>
+</div>
+<main class="wrap">
+  <div class="help">
+  <section><h2>Using your chart</h2>
+<details><summary>How do I start?</summary><div><p>Open <a href="chart.html">My charts</a> and fill in the sentence: what you will do, how many stars it takes, and your reward. Then press Start this chart.</p></div></details>
+<details><summary>I forgot to add a star yesterday</summary><div><p>Press Add a star, then open Star log and change the date on it. Your streak updates too.</p></div></details>
+<details><summary>How do I remove a star?</summary><div><p>Press Undo right after adding it. For an older star, open Star log and press Remove next to it.</p></div></details>
+<details><summary>Can I change the goal or the number of stars later?</summary><div><p>Yes. Open More, then Edit this chart. You can change everything, but the total can’t go below the stars you already have.</p></div></details>
+<details><summary>How is a streak counted?</summary><div><p>It is the number of days in a row with at least one star. Today doesn’t break it until the day is over.</p></div></details>
+  </section>
+  <section><h2>Put it on your phone</h2>
+<details><summary>iPhone or iPad</summary><div><p>Open this site in Safari, press the Share button, then Add to Home Screen.</p><p>The Home Screen app keeps its own charts, separate from Safari. If you already have charts in Safari, open More there and press Copy to another device. Then open the app, choose Bring charts from another device, and paste the link.</p></div></details>
+<details><summary>Android</summary><div><p>Open this site in Chrome, open the browser menu, then choose Add to Home screen or Install app.</p></div></details>
+<details><summary>Does it work without internet?</summary><div><p>Yes, after your first visit on that device.</p></div></details>
+  </section>
+  <section><h2>Keeping your charts safe</h2>
+<details><summary>Where are my charts saved?</summary><div><p>In the browser you use, on that device. Clearing your browser’s website data erases them, and so does closing a private window.</p><p>Safari can also clear a site’s data if you don’t open the site for about a week. Adding Star chart to your Home Screen avoids that.</p></div></details>
+<details><summary>How do I back them up or move them?</summary><div><p>Open More, then Copy to another device. The link holds all your charts, so you can save it somewhere safe or open it on your other device.</p><p>Anyone with that link can see the charts in it, so only send it to people you trust.</p></div></details>
+<details><summary>Do my devices stay in sync?</summary><div><p>No. The link copies your charts as they are right now. If you copy again later, each chart keeps whichever version has more stars.</p></div></details>
+  </section>
+  </div>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <div><a class="brand" href="index.html"><svg viewBox="-12 -12 24 24" aria-hidden="true"><use href="#foil"/></svg>Star chart</a><p>Free to use. Your charts stay on your device.</p></div>
+    <nav aria-label="Footer"><a href="chart.html">My charts</a><a href="ideas.html">Ideas</a><a href="progress.html">Progress</a><a href="help.html">Help</a><a href="privacy.html">Privacy</a></nav>
+  </div>
+</footer>
+<script src="logic.js"></script>
+<script src="sky.js"></script>
+<script src="site.js"></script>
+</body>
+</html>
