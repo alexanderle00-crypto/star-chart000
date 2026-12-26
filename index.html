@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Star chart</title>
+<meta name="description" content="Pick a goal and a reward. Earn a star each time you do it, and watch the constellation fill in.">
+<meta name="theme-color" content="#0b1445">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="fonts/gabarito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" class="defs" aria-hidden="true">
+  <defs>
+    <g id="foil"><path class="f-edge"/><path class="f-hi"/><path class="f-lo"/></g>
+    <g id="slot"><path class="f-slot"/></g>
+  </defs>
+</svg>
+
+<div id="app" data-mode="form">
+  <div class="scene" aria-hidden="true">
+    <canvas id="twinkle"></canvas>
+    <div class="sun"></div>
+    <svg class="hill hill-3" viewBox="0 0 1440 260" preserveAspectRatio="none"><path d="M0 120C160 60 300 40 460 96S760 190 930 110 1250 10 1440 84V260H0Z"/></svg>
+    <svg class="hill hill-2" viewBox="0 0 1440 180" preserveAspectRatio="none"><path d="M0 60C200 130 340 140 560 84S980 10 1160 64 1360 120 1440 92V180H0Z"/></svg>
+    <svg class="hill hill-1" viewBox="0 0 1440 90" preserveAspectRatio="none"><path d="M0 52C220 4 420 8 700 40S1220 78 1440 26V90H0Z"/></svg>
+    <div class="soil"></div>
+  </div>
+
+  <header class="bar">
+    <span class="brand"><svg viewBox="-12 -12 24 24" aria-hidden="true"><use href="#foil"/></svg>Star chart</span>
+    <nav>
+      <button class="quiet" id="btn-sound" type="button" aria-pressed="true">Sound on</button>
+      <button class="quiet chart-only" id="btn-log" type="button">Star log</button>
+      <button class="quiet" id="btn-more" type="button">More</button>
+    </nav>
+  </header>
+
+  <main class="stage">
+    <section class="words chart-only" aria-live="polite">
+      <h1 id="t-action"></h1>
+      <p class="tally" id="t-tally"></p>
+      <p class="left" id="t-left"></p>
+      <p class="half" id="t-half"></p>
+    </section>
+
+    <form class="words form-only" id="form" autocomplete="off" novalidate>
+      <h1 class="sentence">
+        <span>When I <input id="f-action" name="action" maxlength="40" placeholder="work out" aria-label="What you want to do" enterkeyhint="next"> I earn a star.</span>
+        <span><input id="f-count" name="count" type="number" inputmode="numeric" min="3" max="100" value="20" aria-label="How many stars you need"> stars gets me <input id="f-reward" name="reward" maxlength="40" placeholder="a vacation" aria-label="Your reward"></span>
+      </h1>
+      <p class="error" id="f-error" role="alert"></p>
+      <input type="range" id="f-range" min="3" max="100" value="20" aria-label="How many stars you need">
+      <div class="ideas" id="ideas"><span>Try one:</span></div>
+      <fieldset><legend>Picture your stars will make</legend><div class="shapes" id="shapes"></div></fieldset>
+      <fieldset><legend>Sticker color</legend><div class="foils" id="foils"></div></fieldset>
+      <label class="treat">Halfway treat, if you want one
+        <input id="f-treat" name="treat" maxlength="40" placeholder="ice cream">
+      </label>
+    </form>
+
+    <div class="chart">
+      <svg id="chart" viewBox="-10 -10 420 420" role="img" aria-label="Your star chart">
+        <path id="ghost"/><path id="line-glow"/><path id="line"/>
+        <g id="stars"></g>
+      </svg>
+    </div>
+  </main>
+
+  <footer class="ground">
+    <div class="dock chart-only" id="dock" role="group" aria-label="Your charts"></div>
+
+    <div class="act chart-only">
+      <button class="big" id="btn-add" type="button"><svg viewBox="-12 -12 24 24" aria-hidden="true"><use href="#foil"/></svg><span>Add a star</span></button>
+      <div class="done-actions" id="done-actions">
+        <button class="big" id="btn-claim" type="button">Claim reward</button>
+        <button class="soft" id="btn-again" type="button">Claim and start again</button>
+      </div>
+      <div class="after" id="after">
+        <span id="after-text"></span>
+        <input id="after-note" maxlength="80" placeholder="Add a note" aria-label="Note for this star">
+        <button class="quiet" id="btn-undo" type="button">Undo</button>
+      </div>
+    </div>
+
+    <div class="week chart-only">
+      <div class="days" id="days"></div>
+      <p id="streak"></p>
+      <p id="pace"></p>
+    </div>
+
+    <div class="act form-only">
+      <button class="big" id="btn-save" type="submit" form="form">Start this chart</button>
+      <button class="quiet" id="btn-cancel" type="button">Cancel</button>
+    </div>
+  </footer>
+</div>
+
+<canvas id="fx" aria-hidden="true"></canvas>
+<div id="tip" role="status"></div>
+<div id="toast" role="status"></div>
+
+<dialog id="d-log"><div class="d-head"><h2>Star log</h2><button class="quiet" data-close type="button">Close</button></div><p class="d-sub">Forgot one? Add the star, then change its date here.</p><ul id="log"></ul></dialog>
+
+<dialog id="d-more"><div class="d-head"><h2>More</h2><button class="quiet" data-close type="button">Close</button></div>
+  <div class="menu">
+    <button type="button" id="m-edit" class="needs-chart">Edit this chart<small>Change the goal, reward, picture or color</small></button>
+    <button type="button" id="m-pic" class="needs-chart">Save a picture<small>A poster of your chart to send or print</small></button>
+    <button type="button" id="m-finished">Finished charts<small>Rewards you already earned</small></button>
+    <button type="button" id="m-link">Copy to another device<small>Copies a link that carries your charts</small></button>
+    <button type="button" id="m-delete" class="needs-chart danger">Delete this chart<small>Its stars go too</small></button>
+  </div>
+  <p class="d-sub">Your charts are saved in this browser, on this device only.</p>
+</dialog>
+
+<dialog id="d-finished"><div class="d-head"><h2>Finished charts</h2><button class="quiet" data-close type="button">Close</button></div><ul id="finished"></ul></dialog>
+
+<dialog id="d-import"><h2 id="import-title"></h2><p class="d-sub" id="import-text"></p><div class="d-row"><button class="big" id="import-yes" type="button">Add charts</button><button class="quiet" data-close type="button">Not now</button></div></dialog>
+
+<noscript>Star chart needs JavaScript to run.</noscript>
+<script src="logic.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
