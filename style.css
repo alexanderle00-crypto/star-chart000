@@ -278,3 +278,14 @@ fieldset{margin-bottom:9px}
 #log input:disabled{background:#e9edfb;color:#4a5285;border-color:transparent}
 :disabled{cursor:default}.big:disabled,.google:disabled{opacity:.6}
 @media (max-width:420px){.bar .brand{font-size:0;gap:0}.bar .brand svg{width:32px}}
+
+/* Netlify's free plan pins a badge to the bottom right corner. Leave it a strip of its own so it never covers a button. */
+:root{--badge:0px}
+:root:has(#nl-badge-frame){--badge:52px}
+.ground{padding-bottom:calc(max(20px,env(safe-area-inset-bottom)) + var(--badge))}
+@media (max-width:820px){
+  .ground{padding-bottom:20px}
+  body{padding-bottom:calc(62px + env(safe-area-inset-bottom) + var(--badge))}
+  #app{min-height:calc(100dvh - 62px - env(safe-area-inset-bottom) - var(--badge))}
+  .site-nav{padding-bottom:calc(5px + env(safe-area-inset-bottom) + var(--badge))}
+}

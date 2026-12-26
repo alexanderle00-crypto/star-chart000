@@ -51,7 +51,7 @@ main>section{padding-block:clamp(48px,7vw,96px)}
 .dawn h2{font-size:clamp(2.2rem,5vw,3.9rem);margin-bottom:28px}
 .dawn svg{display:block;width:100%;height:clamp(110px,16vw,220px);margin-top:clamp(50px,7vw,90px);margin-bottom:-1px}
 .foot{background:#20235f;color:#fff}
-.foot .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:20px 40px;padding:34px 0 40px}
+.foot .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:20px 40px;padding:34px 0 calc(40px + var(--badge))}
 .foot p{color:var(--soft);margin-top:8px}
 .foot nav{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:flex-start}
 .foot nav a{color:#fff;padding:7px 10px;border-radius:10px;text-decoration:none}.foot nav a:hover{text-decoration:underline;text-underline-offset:4px}
