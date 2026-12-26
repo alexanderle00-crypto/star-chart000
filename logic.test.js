@@ -23,7 +23,7 @@ test('clean rejects junk and repairs bad fields', () => {
   assert.equal(L.clean(null), null);
   assert.equal(L.clean({ action: 'x' }), null);
   const c = L.clean({ action: ' run ', reward: 'pizza', count: 9999, shape: 'constructor', foil: '__proto__', stars: [{ t: 'no' }, { t: at(2) }, { t: at(1), n: 5 }] });
-  assert.equal(c.action, 'run'); assert.equal(c.count, 100); assert.equal(c.shape, 'star'); assert.equal(c.foil, 'gold');
+  assert.equal(c.action, 'run'); assert.equal(c.count, 200); assert.equal(c.shape, 'star'); assert.equal(c.foil, 'gold');
   assert.deepEqual(c.stars.map(s => s.t), [at(1), at(2)]);
 });
 test('device link round-trips, including emoji, and survives garbage', () => {
@@ -40,4 +40,17 @@ test('picture suggestions follow the reward first, then the goal', () => {
   assert.equal(L.suggestShape('workout', 'vacation'), 'plane');
   assert.equal(L.suggestShape('workout', 'something'), 'dumbbell');
   assert.equal(L.suggestShape('zzz', 'zzz'), null);
+});
+test('shared charts give each person their own sticker', () => {
+  const d = { action: 'run', reward: 'pizza', count: 5, foil: 'gold', owner: 'A', memberIds: ['A', 'B'], members: { A: { name: 'Ann', foil: 'red' }, B: { name: 'Bo', foil: 'blue', style: 'smiley' } },
+    stars: { zzzz2: { t: at(2), n: '', by: 'B' }, zzzz1: { t: at(1), n: '', by: 'A' }, zzzz3: { t: at(3), n: '', by: 'gone' } } };
+  const c = L.fromCloud('chart1', d, 'B');
+  assert.deepEqual(c.stars.map(s => s.id), ['zzzz1', 'zzzz2', 'zzzz3']);
+  assert.equal(L.starLook(c, 0).hi, L.FOILS.red.hi); assert.equal(L.starLook(c, 1).style, 'smiley'); assert.equal(L.starLook(c, 2).hi, L.FOILS.gold.hi);
+  assert.equal(c.mine, false); assert.equal(L.starLook({ foil: 'teal', style: 'puffy' }, 9).style, 'puffy');
+});
+test('two people adding the last star at once never overfills a chart', () => {
+  const stars = {}; for (let i = 1; i <= 5; i++) stars['star' + i] = { t: at(i), n: '', by: 'A' };
+  const c = L.fromCloud('chart1', { action: 'a', reward: 'b', count: 4, stars, memberIds: ['A'], members: {} }, 'A');
+  assert.equal(c.count, 4); assert.equal(c.stars.length, 4); assert.equal(L.fromCloud('chart1', null, 'A'), null);
 });

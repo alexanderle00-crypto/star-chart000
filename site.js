@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const L = Logic, $ = id => document.getElementById(id), { cap, plural, shortDate, svgEl } = Sky;
-  const page = document.body.dataset.page, db = Sky.read(), active = db.charts.filter(c => !c.claimed);
+  const page = document.body.dataset.page, db = Sky.read(), charts = [...db.cloud, ...db.charts], active = charts.filter(c => !c.claimed);
   const make = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
   Sky.sound.on = db.sound;
   // Tapping again mid-animation skips it. That is fine, so it should not count as an error.
@@ -23,7 +23,7 @@
   const ideaCard = ([, a, r, n, shape, foil]) => {
     const el = make('a', 'idea'), done = Math.round(n * .6);
     el.href = 'chart.html#' + new URLSearchParams({ new: 1, action: a, reward: r, count: n, shape });
-    el.append(Sky.tile(shape, n, done, foil), make('strong', '', cap(a)), make('span', '', `${n} stars, then ${r}`));
+    el.append(Sky.tile({ shape, count: n, foil }, done), make('strong', '', cap(a)), make('span', '', `${n} stars, then ${r}`));
     return el;
   };
 
@@ -55,7 +55,7 @@
     [900, 1500, 2100].forEach(t => setTimeout(() => { if (!own && !document.hidden) send(false); }, t));
 
     const steps = [...$('how').children];
-    [0, 9, 16].forEach((lit, i) => { const t = Sky.tile('heart', 16, lit, 'gold'); t.classList.add('wait'); steps[i].prepend(t); });
+    [0, 9, 16].forEach((lit, i) => { const t = Sky.tile({ shape: 'heart', count: 16, foil: 'gold' }, lit); t.classList.add('wait'); steps[i].prepend(t); });
     const seen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.remove('wait'); seen.unobserve(e.target); } }), { threshold: .35 });
     document.querySelectorAll('.tile.wait').forEach(t => seen.observe(t));
     $('home-ideas').append(...[4, 7, 11, 14].map(i => ideaCard(IDEAS[i])));
@@ -74,10 +74,10 @@
   }
 
   if (page === 'progress') {
-    const all = db.charts.flatMap(c => c.stars.map(s => ({ t: s.t, name: cap(c.action) }))), claimed = db.charts.filter(c => c.claimed).sort((a, b) => b.claimed - a.claimed);
-    $('empty').hidden = db.charts.length > 0; $('full').hidden = !db.charts.length;
+    const all = charts.flatMap(c => c.stars.filter(s => !c.cloud || s.by === c.me).map(s => ({ t: s.t, name: cap(c.action) }))), claimed = charts.filter(c => c.claimed).sort((a, b) => b.claimed - a.claimed);
+    $('empty').hidden = charts.length > 0; $('full').hidden = !charts.length;
     scene.setTime(claimed.length ? .5 : 0);
-    if (db.charts.length) {
+    if (charts.length) {
       const now = Date.now(), today = L.dayNum(now), byDay = new Map(), st = L.streaks(all, now);
       all.forEach(s => { const d = L.dayNum(s.t); if (!byDay.has(d)) byDay.set(d, []); byDay.get(d).push(s.name); });
       [[all.length, all.length === 1 ? 'star earned' : 'stars earned'], [byDay.size, byDay.size === 1 ? 'day with a star' : 'days with a star'], [plural(st.best, 'day'), 'best streak'], [claimed.length, claimed.length === 1 ? 'reward claimed' : 'rewards claimed']]
@@ -116,13 +116,13 @@
         const li = make('li'), a = make('a'), w = make('div'), bar = make('div', 'track'), fill = make('i'), foil = L.foilAt(c.foil, 0);
         a.href = 'chart.html#open=' + c.id; fill.style.width = c.stars.length / c.count * 100 + '%'; Sky.setFoil(fill, foil); bar.append(fill);
         w.append(make('strong', '', cap(c.action)), make('span', '', c.stars.length < c.count ? `${plural(c.count - c.stars.length, 'star')} left, then ${c.reward}` : `Finished. Claim ${c.reward}.`), bar);
-        a.append(Sky.tile(c.shape, c.count, c.stars.length, c.foil), w, make('b', '', `${c.stars.length} of ${c.count}`)); li.append(a); $('going-list').append(li);
+        a.append(Sky.tile(c, c.stars.length), w, make('b', '', `${c.stars.length} of ${c.count}`)); li.append(a); $('going-list').append(li);
       });
       $('going').hidden = !active.length; $('no-rewards').hidden = claimed.length > 0;
       claimed.forEach(c => {
         const a = make('a', 'idea'), days = L.dayNum(c.stars.at(-1).t) - L.dayNum(c.stars[0].t) + 1;
         a.href = 'chart.html#' + new URLSearchParams({ new: 1, action: c.action, reward: c.reward, count: c.count, shape: c.shape });
-        a.append(Sky.tile(c.shape, c.count, c.count, c.foil), make('strong', '', cap(c.reward)), make('span', '', `${cap(c.action)}, ${plural(c.stars.length, 'star')} in ${plural(days, 'day')}. Claimed ${shortDate(c.claimed)}.`), make('em', '', 'Do it again'));
+        a.append(Sky.tile(c, c.count), make('strong', '', cap(c.reward)), make('span', '', `${cap(c.action)}, ${plural(c.stars.length, 'star')} in ${plural(days, 'day')}. Claimed ${shortDate(c.claimed)}.`), make('em', '', 'Do it again'));
         $('reward-list').append(a);
       });
       if (location.hash === '#rewards') $('rewards').scrollIntoView();

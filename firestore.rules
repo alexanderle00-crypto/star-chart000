@@ -1,0 +1,73 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function uid() { return request.auth.uid; }
+    function chartKeys() {
+      return ['action', 'reward', 'treat', 'count', 'shape', 'foil', 'style', 'made', 'claimed', 'owner', 'code', 'memberIds', 'members', 'stars', 'last'];
+    }
+    function text(v, max) { return v is string && v.size() <= max; }
+    function okMember(m) {
+      return m.keys().hasOnly(['name', 'foil', 'style', 'via']) && text(m.name, 30) && m.name.size() > 0 && text(m.foil, 12) && text(m.style, 12) && text(m.via, 40);
+    }
+    function okChart(d) {
+      return d.keys().hasOnly(chartKeys()) && text(d.action, 40) && d.action.size() > 0 && text(d.reward, 40) && d.reward.size() > 0
+        && text(d.treat, 40) && text(d.shape, 12) && text(d.foil, 12) && text(d.style, 12) && text(d.code, 40)
+        && d.count is int && d.count >= 3 && d.count <= 200 && d.made is number && d.claimed is number
+        && d.memberIds is list && d.members is map && d.members.keys().toSet() == d.memberIds.toSet()
+        && d.stars is map && d.stars.size() <= 260;
+    }
+    function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
+
+    match /charts/{id} {
+      function old() { return resource.data; }
+      function now() { return request.resource.data; }
+      function isMember() { return uid() in old().memberIds; }
+
+      // The owner can edit the chart and remove people, but never add someone who did not join
+      function ownerEdit() {
+        return old().owner == uid() && now().owner == uid() && okChart(now()) && uid() in now().memberIds
+          && old().memberIds.hasAll(now().memberIds) && okMember(now().members[uid()]);
+      }
+      // Anyone in the chart can add, change or remove one star at a time, and only their own
+      function okStar(s) { return s.keys().hasOnly(['t', 'n', 'by']) && s.by == uid() && s.t is number && text(s.n, 80); }
+      function ownStar() {
+        return isMember() && changed().hasOnly(['stars', 'last']) && text(now().last, 24) && now().stars.size() <= 260
+          && now().stars.diff(old().stars).affectedKeys().hasOnly([now().last])
+          && (!(now().last in old().stars) || old().stars[now().last].by == uid())
+          && (!(now().last in now().stars) || okStar(now().stars[now().last]));
+      }
+      // Change your own name or sticker
+      function ownProfile() {
+        return isMember() && changed().hasOnly(['members']) && now().members.diff(old().members).affectedKeys().hasOnly([uid()])
+          && uid() in now().members && okMember(now().members[uid()]);
+      }
+      // Join by proving you hold the invite code
+      function join() {
+        return !isMember() && old().code.size() >= 16 && old().memberIds.size() < 20 && changed().hasOnly(['members', 'memberIds'])
+          && now().memberIds == old().memberIds.concat([uid()]) && now().members.diff(old().members).affectedKeys().hasOnly([uid()])
+          && okMember(now().members[uid()]) && now().members[uid()].via == old().code;
+      }
+      function leave() {
+        return isMember() && old().owner != uid() && changed().hasOnly(['members', 'memberIds'])
+          && now().memberIds == old().memberIds.removeAll([uid()]) && now().members.diff(old().members).affectedKeys().hasOnly([uid()])
+          && !(uid() in now().members);
+      }
+
+      allow read: if signedIn() && isMember();
+      allow create: if signedIn() && now().owner == uid() && now().memberIds == [uid()] && okChart(now()) && okMember(now().members[uid()]);
+      allow update: if signedIn() && (ownerEdit() || ownStar() || ownProfile() || join() || leave());
+      allow delete: if signedIn() && old().owner == uid();
+    }
+
+    // What an invite link shows before you join. Codes are long and random, and can't be listed.
+    match /invites/{code} {
+      function ownsChart() { return get(/databases/$(database)/documents/charts/$(request.resource.data.chart)).data.owner == uid(); }
+      allow get: if true;
+      allow create, update: if signedIn() && code.size() >= 16 && request.resource.data.by == uid() && ownsChart()
+        && request.resource.data.keys().hasOnly(['chart', 'by', 'name', 'action', 'reward', 'count'])
+        && text(request.resource.data.name, 30) && text(request.resource.data.action, 40) && text(request.resource.data.reward, 40) && request.resource.data.count is int;
+      allow delete: if signedIn() && resource.data.by == uid();
+    }
+  }
+}

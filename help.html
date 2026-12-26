@@ -20,6 +20,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/gabarito.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
+<script src="config.js"></script>
 <link rel="stylesheet" href="site.css">
 </head>
 <body class="site" data-page="help">
@@ -50,21 +51,27 @@
 <details><summary>Can I change the goal or the number of stars later?</summary><div><p>Yes. Open More, then Edit this chart. You can change everything, but the total can’t go below the stars you already have.</p></div></details>
 <details><summary>How is a streak counted?</summary><div><p>It is the number of days in a row with at least one star. Today doesn’t break it until the day is over.</p></div></details>
   </section>
+  <section class="cloud-only"><h2>Accounts and shared charts</h2>
+<details><summary>Do I need an account?</summary><div><p>No. You need one only to share a chart, or to see your charts on more than one device.</p></div></details>
+<details><summary>How do I fill a chart with friends?</summary><div><p>Open the chart and press Invite people to this chart, then Get invite link. Send the link to your friends. They sign in, join, and everyone’s stars show up right away.</p></div></details>
+<details><summary>Who can change what?</summary><div><p>Everyone can add stars, and can change or remove their own. The person who made the chart can also edit it, remove people, turn off the invite link and claim the reward.</p></div></details>
+<details><summary>How do I leave a chart or remove someone?</summary><div><p>To leave, open More, then Leave this chart. To remove someone from a chart you made, press the row of names on it, then Remove. That also turns off the old invite link.</p></div></details>
+</section>
   <section><h2>Put it on your phone</h2>
 <details><summary>iPhone or iPad</summary><div><p>Open this site in Safari, press the Share button, then Add to Home Screen.</p><p>The Home Screen app keeps its own charts, separate from Safari. If you already have charts in Safari, open More there and press Copy to another device. Then open the app, choose Bring charts from another device, and paste the link.</p></div></details>
 <details><summary>Android</summary><div><p>Open this site in Chrome, open the browser menu, then choose Add to Home screen or Install app.</p></div></details>
 <details><summary>Does it work without internet?</summary><div><p>Yes, after your first visit on that device.</p></div></details>
   </section>
   <section><h2>Keeping your charts safe</h2>
-<details><summary>Where are my charts saved?</summary><div><p>In the browser you use, on that device. Clearing your browser’s website data erases them, and so does closing a private window.</p><p>Safari can also clear a site’s data if you don’t open the site for about a week. Adding Star chart to your Home Screen avoids that.</p></div></details>
+<details><summary>Where are my charts saved?</summary><div><p class="cloud-only">If you are signed in, in your account. If not, in the browser you use, as described below.</p><p>In the browser you use, on that device. Clearing your browser’s website data erases them, and so does closing a private window.</p><p>Safari can also clear a site’s data if you don’t open the site for about a week. Adding Star chart to your Home Screen avoids that.</p></div></details>
 <details><summary>How do I back them up or move them?</summary><div><p>Open More, then Copy to another device. The link holds all your charts, so you can save it somewhere safe or open it on your other device.</p><p>Anyone with that link can see the charts in it, so only send it to people you trust.</p></div></details>
-<details><summary>Do my devices stay in sync?</summary><div><p>No. The link copies your charts as they are right now. If you copy again later, each chart keeps whichever version has more stars.</p></div></details>
+<details><summary>Do my devices stay in sync?</summary><div><p class="cloud-only">Yes, if you sign in to the same account on each one.</p><p>Without an account, no. The link copies your charts as they are right now. If you copy again later, each chart keeps whichever version has more stars.</p></div></details>
   </section>
   </div>
 </main>
 <footer class="foot">
   <div class="wrap">
-    <div><a class="brand" href="index.html"><svg viewBox="-12 -12 24 24" aria-hidden="true"><use href="#foil"/></svg>Star chart</a><p>Free to use. Your charts stay on your device.</p></div>
+    <div><a class="brand" href="index.html"><svg viewBox="-12 -12 24 24" aria-hidden="true"><use href="#foil"/></svg>Star chart</a><p>Free to use, with no ads.</p></div>
     <nav aria-label="Footer"><a href="chart.html">My charts</a><a href="ideas.html">Ideas</a><a href="progress.html">Progress</a><a href="help.html">Help</a><a href="privacy.html">Privacy</a></nav>
   </div>
 </footer>

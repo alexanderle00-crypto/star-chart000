@@ -20,6 +20,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/gabarito.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
+<script src="config.js"></script>
 </head>
 <body>
 <div id="app" data-mode="form">
@@ -41,6 +42,7 @@
       <a href="help.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.500a2.5 2.5 0 1 1 3.6 2.200c-.8.4-1.1.9-1.1 1.800M12 16.700v.1"/></svg>Help</a>
     </nav>
     <div class="tools">
+      <button class="quiet" id="btn-account" type="button" hidden>Sign in</button>
       <button class="quiet chart-only" id="btn-log" type="button">Star log</button>
       <button class="quiet" id="btn-more" type="button">More</button>
     </div>
@@ -52,18 +54,20 @@
       <p class="tally" id="t-tally"></p>
       <p class="left" id="t-left"></p>
       <p class="half" id="t-half"></p>
+      <button class="people-row" id="btn-people" type="button" hidden></button>
     </section>
 
     <form class="words form-only" id="form" autocomplete="off" novalidate>
       <h1 class="sentence">
         <span>When I <input id="f-action" name="action" maxlength="40" placeholder="work out" aria-label="What you want to do" enterkeyhint="next"> I earn a star.</span>
-        <span><input id="f-count" name="count" type="number" inputmode="numeric" min="3" max="100" value="20" aria-label="How many stars you need"> stars gets me <input id="f-reward" name="reward" maxlength="40" placeholder="a vacation" aria-label="Your reward"></span>
+        <span><input id="f-count" name="count" type="number" inputmode="numeric" min="3" max="200" value="20" aria-label="How many stars you need"> stars gets me <input id="f-reward" name="reward" maxlength="40" placeholder="a vacation" aria-label="Your reward"></span>
       </h1>
       <p class="error" id="f-error" role="alert"></p>
-      <input type="range" id="f-range" min="3" max="100" value="20" aria-label="How many stars you need">
+      <input type="range" id="f-range" min="3" max="200" value="20" aria-label="How many stars you need">
       <div class="ideas" id="ideas"><span>Try one:</span></div>
       <fieldset><legend>Picture your stars will make</legend><div class="shapes" id="shapes"></div></fieldset>
-      <fieldset><legend>Sticker color</legend><div class="foils" id="foils"></div></fieldset>
+      <fieldset><legend>Star</legend><div class="foils" id="styles"></div></fieldset>
+      <fieldset><legend>Color</legend><div class="foils" id="foils"></div></fieldset>
       <label class="treat">Halfway treat, if you want one
         <input id="f-treat" name="treat" maxlength="40" placeholder="ice cream">
       </label>
@@ -80,6 +84,7 @@
 
     <div class="act chart-only">
       <button class="big" id="btn-add" type="button"><svg viewBox="-12 -12 24 24" aria-hidden="true"><use href="#foil"/></svg><span>Add a star</span></button>
+      <p class="wait-text" id="wait-text"></p>
       <div class="done-actions" id="done-actions">
         <button class="big" id="btn-claim" type="button">Claim reward</button>
         <button class="soft" id="btn-again" type="button">Claim and start again</button>
@@ -119,7 +124,7 @@
     <button type="button" id="m-paste">Bring charts from another device<small>Paste the link you copied there</small></button>
     <button type="button" id="m-delete" class="needs-chart danger">Delete this chart<small>Its stars go too</small></button>
   </div>
-  <p class="d-sub">Your charts are saved in this browser, on this device only. <a href="privacy.html">Privacy</a></p>
+  <p class="d-sub" id="where-saved">Your charts are saved in this browser, on this device only. <a href="privacy.html">Privacy</a></p>
 </dialog>
 
 <dialog id="d-paste"><div class="d-head"><h2>Bring charts here</h2><button class="quiet" data-close type="button">Close</button></div>
@@ -128,6 +133,36 @@
 </dialog>
 
 <dialog id="d-import"><h2 id="import-title"></h2><p class="d-sub" id="import-text"></p><div class="d-row"><button class="big" id="import-yes" type="button">Add charts</button><button class="quiet" data-close type="button">Not now</button></div></dialog>
+
+<dialog id="d-account"><div class="d-head"><h2 id="acc-title">Sign in</h2><button class="quiet" data-close type="button">Close</button></div>
+  <form id="acc-out" novalidate>
+    <p class="d-sub" id="acc-why"></p>
+    <button class="google" id="acc-google" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M45 24.500c0-1.6-.1-2.8-.4-4H24v7.500h12c-.2 2-1.5 5-4.5 7l6.9 5.300C42.6 36.5 45 31 45 24.500z"/><path fill="#34A853" d="M24 46c5.9 0 10.9-2 14.5-5.300L31.6 35.400C29.7 36.7 27.2 37.6 24 37.600c-5.8 0-10.7-3.8-12.4-9.100l-7.2 5.500C8 41.1 15.4 46 24 46z"/><path fill="#FBBC05" d="M11.6 28.500c-.5-1.4-.7-2.9-.7-4.500s.3-3.1.7-4.500l-7.2-5.600C2.9 17 2 20.4 2 24s.9 7 2.4 10z"/><path fill="#EA4335" d="M24 10.400c4.1 0 6.9 1.8 8.5 3.300l6.2-6C34.9 4.1 29.9 2 24 2 15.4 2 8 6.9 4.4 13.900l7.2 5.600C13.3 14.2 18.2 10.4 24 10.400z"/></svg>Continue with Google</button>
+    <p class="or">or use an email</p>
+    <label id="row-name">Name your friends will see<input id="in-name" maxlength="30" autocomplete="nickname"></label>
+    <label>Email<input id="in-email" type="email" autocomplete="email"></label>
+    <label>Password<input id="in-pass" type="password" autocomplete="new-password"></label>
+    <p class="d-sub" id="acc-age">If you’re under 13, ask a parent to make the account. <a href="privacy.html">What we save</a></p>
+    <button class="big" id="acc-go" type="submit">Create account</button>
+    <div class="links"><button class="quiet" id="acc-swap" type="button"></button><button class="quiet" id="acc-forgot" type="button">Forgot password</button></div>
+  </form>
+  <div id="acc-in" hidden>
+    <p class="d-sub" id="acc-email"></p>
+    <form id="acc-rename"><label>Name your friends see<input id="acc-name" maxlength="30"></label><button class="big" type="submit">Save name</button></form>
+    <p class="done-text" id="acc-done" role="status"></p>
+    <div class="menu"><button type="button" id="acc-signout">Sign out<small>Your charts stay in your account</small></button><button type="button" class="danger" id="acc-delete">Delete my account</button></div>
+  </div>
+  <p class="paste-error" id="acc-error" role="alert"></p>
+</dialog>
+
+<dialog id="d-people"><div class="d-head"><h2 id="people-title">Invite people</h2><button class="quiet" data-close type="button">Close</button></div>
+  <ul id="people"></ul>
+  <div id="invite-box" class="d-row"><button class="big" id="invite-copy" type="button">Get invite link</button><button class="quiet" id="invite-stop" type="button">Turn off link</button></div>
+  <p class="d-sub" id="invite-note"></p>
+  <div id="my-look"><h3>Your sticker</h3><div class="foils" id="my-styles"></div><div class="foils" id="my-foils"></div></div>
+</dialog>
+
+<dialog id="d-join"><h2 id="join-title"></h2><p class="d-sub" id="join-text"></p><div class="d-row"><button class="big" id="join-yes" type="button">Join chart</button><button class="quiet" data-close type="button">Not now</button></div></dialog>
 
 <noscript>Star chart needs JavaScript to run.</noscript>
 <script src="logic.js"></script>

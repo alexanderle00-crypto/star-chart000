@@ -13,28 +13,43 @@ const Sky = (() => {
     return e;
   };
 
-  /* ---------- Foil star geometry: ten facets, like a reward sticker ---------- */
-  const POINTS = Array.from({ length: 10 }, (_, i) => {
-    const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 4.9 : 10;
+  /* ---------- Sticker shapes: classic facets, plus round ones with a highlight ---------- */
+  const num = p => p.map(n => n.toFixed(2)).join(' ');
+  const ring = (points, inner, outer = 10) => Array.from({ length: points * 2 }, (_, i) => {
+    const a = -Math.PI / 2 + i * Math.PI / points, r = i % 2 ? inner : outer;
     return [r * Math.cos(a), r * Math.sin(a)];
   });
-  const OUT = 'M' + POINTS.map(p => p.map(n => n.toFixed(2)).join(' ')).join('L') + 'Z';
-  const facets = odd => POINTS.map((p, i) => i % 2 === odd ? `M0 0L${p.map(n => n.toFixed(2))}L${POINTS[(i + 1) % 10].map(n => n.toFixed(2))}Z` : '').join('');
-  const HI = facets(1), LO = facets(0);
+  const faceted = (points, inner, outer) => {
+    const p = ring(points, inner, outer), half = odd => p.map((v, i) => i % 2 === odd ? `M0 0L${num(v)}L${num(p[(i + 1) % p.length])}Z` : '').join('');
+    return { out: 'M' + p.map(num).join('L') + 'Z', hi: half(1), lo: half(0), face: '' };
+  };
+  const rounded = (size, lift) => {
+    const p = ring(5, 5.6 * size, 12.6 * size).map(([x, y]) => [x, y - lift]), mid = i => { const a = p[i % 10], b = p[(i + 1) % 10]; return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; };
+    return 'M' + num(mid(9)) + p.map((v, i) => `Q${num(v)} ${num(mid(i))}`).join('') + 'Z';
+  };
+  const puffy = { out: rounded(1, 0), hi: rounded(.84, .5), lo: '', face: '' };
+  const ART = { classic: faceted(5, 4.9), sparkle: faceted(4, 3.5, 11), sunburst: faceted(8, 6.3), puffy,
+    smiley: { ...puffy, face: 'M-3.5 -1.700a1 1.3 0 1 0 2 0a1 1.3 0 1 0-2 0ZM1.5 -1.700a1 1.3 0 1 0 2 0a1 1.3 0 1 0-2 0ZM-3.2 1.200Q0 5.8 3.2 1.200Q0 3.3-3.2 1.200Z' } };
   const defs = svgEl('defs', {}, svgEl('svg', { width: 0, height: 0, class: 'defs', 'aria-hidden': 'true' }, document.body));
-  const foilG = svgEl('g', { id: 'foil' }, defs);
-  svgEl('path', { class: 'f-edge', d: OUT }, foilG); svgEl('path', { class: 'f-hi', d: HI }, foilG); svgEl('path', { class: 'f-lo', d: LO }, foilG);
-  svgEl('path', { class: 'f-slot', d: OUT }, svgEl('g', { id: 'slot' }, defs));
-  const pOut = new Path2D(OUT), pHi = new Path2D(HI), pLo = new Path2D(LO);
+  // The classic star keeps the short ids used in the page markup
+  const ref = (kind, style) => !style || style === 'classic' ? kind : `${kind}-${style}`;
+  const PATHS = {};
+  for (const k in ART) {
+    const a = ART[k], g = svgEl('g', { id: ref('foil', k) }, defs);
+    svgEl('path', { class: 'f-edge', d: a.out }, g); svgEl('path', { class: 'f-hi', d: a.hi }, g); if (a.lo) svgEl('path', { class: 'f-lo', d: a.lo }, g); if (a.face) svgEl('path', { class: 'f-face', d: a.face }, g);
+    svgEl('path', { class: 'f-slot', d: a.out }, svgEl('g', { id: ref('slot', k) }, defs));
+    PATHS[k] = { out: new Path2D(a.out), hi: new Path2D(a.hi), lo: new Path2D(a.lo), face: new Path2D(a.face) };
+  }
   const paintStar = (ctx, x, y, r, rot, foil) => {
+    const p = PATHS[foil.style] || PATHS.classic;
     ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(r / 10, r / 10);
-    ctx.lineJoin = 'round'; ctx.lineWidth = 1.6; ctx.strokeStyle = ctx.fillStyle = foil.lo; ctx.stroke(pOut); ctx.fill(pOut);
-    ctx.fillStyle = foil.hi; ctx.fill(pHi); ctx.fillStyle = foil.lo; ctx.fill(pLo); ctx.restore();
+    ctx.lineJoin = 'round'; ctx.lineWidth = 1.6; ctx.strokeStyle = ctx.fillStyle = foil.lo; ctx.stroke(p.out); ctx.fill(p.out);
+    ctx.fillStyle = foil.hi; ctx.fill(p.hi); ctx.fillStyle = foil.lo; ctx.fill(p.lo); ctx.fillStyle = '#151b4e'; ctx.fill(p.face); ctx.restore();
   };
   const setFoil = (el, foil) => { el.style.setProperty('--hi', foil.hi); el.style.setProperty('--lo', foil.lo); };
-  const starIcon = (foil, ref = 'foil') => {
+  const starIcon = (foil, kind = 'foil') => {
     const s = svgEl('svg', { viewBox: '-12 -12 24 24', 'aria-hidden': 'true' });
-    svgEl('use', { href: '#' + ref }, s); if (foil) setFoil(s, foil); return s;
+    svgEl('use', { href: '#' + ref(kind, foil && foil.style) }, s); if (foil) setFoil(s, foil); return s;
   };
   const mini = (shape, part, foil) => {
     const s = svgEl('svg', { viewBox: '0 0 400 400', class: 'mini', 'aria-hidden': 'true' });
@@ -48,11 +63,16 @@ const Sky = (() => {
   };
 
   /* ---------- Saved data ---------- */
+  const CLOUD = 'starchart.cloud.v1';
+  const stored = key => { try { return JSON.parse(localStorage.getItem(key) || '{}') || {}; } catch (e) { return {}; } };
+  // `charts` live on this device. `cloud` is the last known copy of the charts in the signed-in account.
   const read = () => {
-    try {
-      const raw = JSON.parse(localStorage.getItem(KEY) || '{}');
-      return { charts: (Array.isArray(raw.charts) ? raw.charts : []).map(L.clean).filter(Boolean), current: raw.current, sound: raw.sound !== false };
-    } catch (e) { return { charts: [], current: null, sound: true }; }
+    const raw = stored(KEY), acc = stored(CLOUD), on = !!window.STAR_CHART_CLOUD && typeof acc.uid === 'string';
+    return {
+      charts: (Array.isArray(raw.charts) ? raw.charts : []).map(L.clean).filter(Boolean), current: raw.current, sound: raw.sound !== false,
+      me: on ? { uid: acc.uid, name: acc.name || '', email: acc.email || '' } : null,
+      cloud: on && Array.isArray(acc.docs) ? acc.docs.map(d => L.fromCloud(d.id, d.data, acc.uid)).filter(Boolean) : []
+    };
   };
 
   /* ---------- Sound ---------- */
@@ -192,12 +212,13 @@ const Sky = (() => {
     const step = len / (S.closed ? count : count - 1);
     return { step, len, pts: Array.from({ length: count }, (_, i) => { const p = measure.getPointAtLength(Math.min(len, i * step)); return { x: p.x, y: p.y, at: i * step }; }) };
   };
-  const starSize = (step, i, count, treat) => Math.min(17, Math.max(6, step * .4)) * (i === count - 1 ? 1.45 : treat && i === L.halfIndex(count) ? 1.3 : 1);
+  const starSize = (step, i, count, treat) => Math.min(17, Math.max(3.4, step * .4)) * (i === count - 1 ? 1.45 : treat && i === L.halfIndex(count) ? 1.3 : 1);
   // An animated constellation drawn into an <svg class="constellation">
   const createChart = svg => {
     const ghost = svgEl('path', { class: 'ghost' }, svg), glow = svgEl('path', { class: 'line-glow' }, svg), line = svgEl('path', { class: 'line' }, svg), starsG = svgEl('g', {}, svg);
     let pool = [], pts = [], pathLen = 0, shown = {};
-    const draw = ({ shape, count, foil, treat }, lit, preview) => {
+    const draw = (spec, lit, preview) => {
+      const { shape, count, treat } = spec;
       const moved = shown.shape !== shape || shown.count !== count, reshaped = shown.shape !== shape;
       const jump = Math.abs((shown.lit || 0) - lit) > 1;
       if (moved) { const r = place(shape, count); pts = r.pts; pathLen = r.len; shown.step = r.step; }
@@ -222,7 +243,9 @@ const Sky = (() => {
         g.style.transform = `translate(${pts[i].x}px,${pts[i].y}px)`;
         g.style.setProperty('--r', (starSize(shown.step, i, count, treat) / 10).toFixed(3));
         g.style.setProperty('--wait', jump ? i * 14 + 'ms' : '0ms');
-        setFoil(g, L.foilAt(foil, i));
+        const look = L.starLook(spec, i);
+        setFoil(g, look);
+        if (g.dataset.style !== look.style) { g.dataset.style = look.style; const [slot, foil] = g.firstChild.children; slot.setAttribute('href', '#' + ref('slot', look.style)); foil.setAttribute('href', '#' + ref('foil', look.style)); }
       });
       const reach = lit >= count ? pathLen : lit > 1 ? pts[lit - 1].at : 0;
       [line, glow].forEach(p => { p.style.strokeDashoffset = pathLen - reach; p.style.opacity = reach ? 1 : 0; });
@@ -233,8 +256,8 @@ const Sky = (() => {
   };
 
   // A small still picture of a chart: sky, hills and stars at the right time of day
-  const tile = (shape, count, lit, foil) => {
-    const p = lit / count, col = skyAt(p), box = document.createElement('div'), r = place(shape, count);
+  const tile = (spec, lit) => {
+    const { shape, count } = spec, p = lit / count, col = skyAt(p), box = document.createElement('div'), r = place(shape, count);
     box.className = 'tile'; box.setAttribute('aria-hidden', 'true');
     box.style.background = `linear-gradient(${col[0]}, ${col[1]} 40%, ${col[2]} 70%, ${col[3]} 92%)`;
     if (p === 1) { const s = document.createElement('div'); s.className = 'tile-sun'; box.append(s); }
@@ -247,11 +270,11 @@ const Sky = (() => {
     if (reach) svgEl('path', { d, class: 'line', 'stroke-dasharray': `${reach} ${r.len * 2}` }, svg);
     r.pts.forEach((q, i) => {
       const g = svgEl('g', { transform: `translate(${q.x.toFixed(1)} ${q.y.toFixed(1)}) rotate(${(i * 47) % 40 - 20}) scale(${(starSize(r.step, i, count) / 10 * 1.12).toFixed(2)})` }, svg);
-      const u = svgEl('use', { href: i < lit ? '#foil' : '#slot' }, g); u.style.setProperty('--i', i);
-      if (i < lit) setFoil(g, L.foilAt(foil || 'gold', i));
+      const look = L.starLook(spec, i), u = svgEl('use', { href: '#' + ref(i < lit ? 'foil' : 'slot', look.style) }, g); u.style.setProperty('--i', i);
+      if (i < lit) setFoil(g, look);
     });
     return box;
   };
 
-  return { KEY, calm, cap, plural, shortDate, svgEl, paintStar, starPath: pOut, setFoil, starIcon, mini, read, sound, tone, pitch, chime, whoosh, fanfare, burst, fly, flights, skyAt, createScene, place, starSize, createChart, tile };
+  return { KEY, CLOUD, calm, cap, plural, shortDate, svgEl, paintStar, PATHS, setFoil, starIcon, mini, read, sound, tone, pitch, chime, whoosh, fanfare, burst, fly, flights, skyAt, createScene, place, starSize, createChart, tile };
 })();

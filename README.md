@@ -7,4 +7,6 @@ Plain HTML, CSS and JavaScript: no build step, no accounts. Charts are saved in 
 - `index.html` is the homepage, `chart.html` is the app, and the other pages are ideas, progress, help and privacy.
 - `logic.js` holds the rules (streaks, pace, saving), `sky.js` draws the stars and sky, `app.js` runs the app, and `site.js` runs the other pages.
 
-Run the logic tests with `node --test`.
+Accounts and shared charts use Firebase and stay hidden until `config.js` has a project in it: see [SETUP.md](SETUP.md). `cloud.js` is built from `cloud/cloud.js` with `npm install && npm run build`. `firestore.rules` decides who can read and change what.
+
+Run the logic tests with `npm test`.

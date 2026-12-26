@@ -1,7 +1,7 @@
 /* Pure logic: no page access, so it can be tested with `node --test`. */
 (function (root) {
   'use strict';
-  const DAY = 864e5, MIN = 3, MAX = 100;
+  const DAY = 864e5, MIN = 3, MAX = 200;
 
   // Single-stroke pictures in a 400 x 400 box. Stars sit at even steps along the stroke.
   const spiral = (() => {
@@ -50,12 +50,23 @@
     gold: { name: 'Gold', hi: '#ffe27a', lo: '#f2ab1d' },
     silver: { name: 'Silver', hi: '#ffffff', lo: '#aebbd8' },
     red: { name: 'Red', hi: '#ff9a94', lo: '#ee4256' },
+    orange: { name: 'Orange', hi: '#ffc58a', lo: '#f5772a' },
     green: { name: 'Green', hi: '#b6f5a6', lo: '#37b96b' },
+    teal: { name: 'Teal', hi: '#a8f7e6', lo: '#19b3a3' },
     blue: { name: 'Blue', hi: '#b5ecff', lo: '#36a5f0' },
+    purple: { name: 'Purple', hi: '#e6c9ff', lo: '#a463f2' },
+    pink: { name: 'Pink', hi: '#ffc7e4', lo: '#f457a6' },
     mixed: { name: 'Mixed pack', hi: '#ffe27a', lo: '#ee4256' }
   };
   const MIX = ['gold', 'red', 'blue', 'silver', 'green'];
   const foilAt = (foil, i) => FOILS[foil === 'mixed' ? MIX[i % MIX.length] : foil] || FOILS.gold;
+
+  const STYLES = { classic: { name: 'Classic' }, sparkle: { name: 'Sparkle' }, sunburst: { name: 'Sunburst' }, puffy: { name: 'Puffy' }, smiley: { name: 'Smiley' } };
+  // How star i looks: on a shared chart, each person's stars wear their own sticker
+  const starLook = (c, i) => {
+    const s = c.stars && c.stars[i], m = s && c.members && Object.keys(c.members).length > 1 && Object.hasOwn(c.members, s.by) && c.members[s.by], from = m || c;
+    return { ...foilAt(from.foil, i), style: from.style || 'classic' };
+  };
 
   const suggestShape = (action, reward) => {
     for (const text of [reward || '', action || ''])
@@ -85,24 +96,41 @@
   };
 
   const text = (v, n) => typeof v === 'string' ? v.trim().slice(0, n) : '';
+  const okId = id => typeof id === 'string' && /^[a-z0-9]{4,24}$/.test(id);
   const clean = c => {
     if (!c || typeof c !== 'object') return null;
     const action = text(c.action, 40), reward = text(c.reward, 40);
     if (!action || !reward) return null;
     const okTime = t => Number.isFinite(t) && t > 0 && t < 4102444800000;
     const stars = (Array.isArray(c.stars) ? c.stars : []).filter(s => s && okTime(s.t)).slice(0, MAX)
-      .map(s => ({ t: s.t, n: text(s.n, 80) })).sort((a, b) => a.t - b.t);
+      .map(s => ({ t: s.t, n: text(s.n, 80), ...(okId(s.id) ? { id: s.id } : {}), ...(typeof s.by === 'string' ? { by: s.by.slice(0, 128) } : {}) })).sort((a, b) => a.t - b.t);
     return {
-      id: /^[a-z0-9]{4,24}$/.test(c.id) ? c.id : newId(),
+      id: okId(c.id) ? c.id : newId(),
       action, reward, treat: text(c.treat, 40),
       count: Math.max(clampCount(c.count), stars.length),
       shape: Object.hasOwn(SHAPES, c.shape) ? c.shape : 'star',
       foil: Object.hasOwn(FOILS, c.foil) ? c.foil : 'gold',
+      style: Object.hasOwn(STYLES, c.style) ? c.style : 'classic',
       stars, made: okTime(c.made) ? c.made : Date.now(),
       claimed: okTime(c.claimed) && stars.length ? c.claimed : 0
     };
   };
   const newId = () => Math.random().toString(36).slice(2, 12).padEnd(6, '0');
+
+  // A chart saved to an account, as stored in the database, turned into the shape the app uses
+  const fromCloud = (id, d, me) => {
+    if (!d || typeof d !== 'object') return null;
+    const count = clampCount(d.count);
+    const stars = Object.entries(d.stars || {}).map(([k, s]) => ({ ...s, id: k })).filter(s => Number.isFinite(s.t)).sort((a, b) => a.t - b.t || (a.id < b.id ? -1 : 1)).slice(0, count);
+    const c = clean({ ...d, id, count, stars });
+    if (!c) return null;
+    c.members = {};
+    for (const uid of Array.isArray(d.memberIds) ? d.memberIds : []) {
+      const m = (d.members || {})[uid] || {};
+      c.members[uid] = { name: text(m.name, 30) || 'Someone', foil: Object.hasOwn(FOILS, m.foil) ? m.foil : 'gold', style: Object.hasOwn(STYLES, m.style) ? m.style : 'classic' };
+    }
+    return Object.assign(c, { cloud: true, owner: d.owner, me, mine: d.owner === me, code: text(d.code, 40) });
+  };
 
   const encode = charts => {
     const bytes = new TextEncoder().encode(JSON.stringify(charts));
@@ -129,6 +157,6 @@
 
   const halfIndex = count => Math.ceil(count / 2) - 1;
 
-  const api = { DAY, MIN, MAX, SHAPES, FOILS, foilAt, suggestShape, clampCount, dayNum, streaks, finishBy, clean, newId, encode, decode, merge, halfIndex };
+  const api = { DAY, MIN, MAX, SHAPES, FOILS, foilAt, STYLES, starLook, fromCloud, suggestShape, clampCount, dayNum, streaks, finishBy, clean, newId, encode, decode, merge, halfIndex };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Logic = api;
 })(typeof self !== 'undefined' ? self : this);

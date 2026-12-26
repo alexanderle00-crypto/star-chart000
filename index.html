@@ -20,6 +20,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/gabarito.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
+<script src="config.js"></script>
 <link rel="stylesheet" href="site.css">
 </head>
 <body class="site" data-page="home">
@@ -48,7 +49,7 @@
       <h1>Earn a star every time you do it.</h1>
       <p>Pick a goal and a reward. Each star joins your constellation, and when the last one lands, the sun comes up and the reward is yours.</p>
       <div class="cta"><a class="big" id="cta" href="chart.html#new=1">Start a chart</a><a class="soft" href="ideas.html">Browse ideas</a></div>
-      <p class="fine" id="cta-note">Free. No account needed.</p>
+      <p class="fine" id="cta-note">Free. No account needed to start.</p>
     </div>
     <div class="demo">
       <svg id="demo" class="constellation" viewBox="-10 -10 420 420" role="img" aria-label="Example chart: 12 workouts for a vacation"></svg>
@@ -75,6 +76,7 @@
         <dl>
           <div><dt>Streaks and pace</dt><dd>See your days in a row and about when you will finish.</dd></div>
           <div><dt>A treat at halfway</dt><dd>Add a smaller reward so the middle never drags.</dd></div>
+          <div class="cloud-only"><dt>Fill one with friends</dt><dd>Send a link and add stars to the same chart, each with your own sticker.</dd></div>
           <div><dt>Notes on every star</dt><dd>Write down the song you learned or how far you ran.</dd></div>
           <div><dt>Posters to share</dt><dd>Save a picture of your chart to send or print.</dd></div>
         </dl>
@@ -88,8 +90,8 @@
   </section>
 
   <section class="wrap trust">
-    <h2>No account, no ads, no tracking.</h2>
-    <div><p>Star chart never asks for your name, email or a card number. What you type is saved in your own browser, and it isn't sent to us or anyone else.</p><p><a href="privacy.html">Read exactly what is saved</a></p></div>
+    <h2><span class="local-only">No account, no ads, no tracking.</span><span class="cloud-only">No ads, no tracking, and an account only if you want one.</span></h2>
+    <div><p class="local-only">Star chart never asks for your name, email or a card number. What you type is saved in your own browser, and it isn't sent to us or anyone else.</p><p class="cloud-only">Without an account, what you type is saved in your own browser and isn't sent anywhere. Make an account if you want your charts on every device or want to share one with friends. It never costs anything.</p><p><a href="privacy.html">Read exactly what is saved</a></p></div>
   </section>
 </main>
 
@@ -99,7 +101,7 @@
 </section>
 <footer class="foot">
   <div class="wrap">
-    <div><a class="brand" href="index.html"><svg viewBox="-12 -12 24 24" aria-hidden="true"><use href="#foil"/></svg>Star chart</a><p>Free to use. Your charts stay on your device.</p></div>
+    <div><a class="brand" href="index.html"><svg viewBox="-12 -12 24 24" aria-hidden="true"><use href="#foil"/></svg>Star chart</a><p>Free to use, with no ads.</p></div>
     <nav aria-label="Footer"><a href="chart.html">My charts</a><a href="ideas.html">Ideas</a><a href="progress.html">Progress</a><a href="help.html">Help</a><a href="privacy.html">Privacy</a></nav>
   </div>
 </footer>
